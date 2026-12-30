@@ -48,6 +48,7 @@ namespace Isola
         [DllImport("user32.dll")] public static extern IntPtr SetCursor(IntPtr c);
         [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(POINT p, uint f);
         [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO i);
+        public delegate bool MonitorProc(IntPtr m, IntPtr dc, IntPtr r, IntPtr l); [DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr r, MonitorProc f, IntPtr l);
         [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr m, int t, out uint x, out uint y);
         [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc e, IntPtr l);
         [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
@@ -63,6 +64,7 @@ namespace Isola
         [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
         [DllImport("user32.dll")] public static extern bool AllowSetForegroundWindow(int pid);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr dopo, string c, string t);
         [DllImport("user32.dll")] public static extern IntPtr CreatePopupMenu();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool AppendMenu(IntPtr m, uint f, IntPtr id, string t);
         [DllImport("user32.dll")] public static extern int TrackPopupMenuEx(IntPtr m, uint f, int x, int y, IntPtr h, IntPtr p);

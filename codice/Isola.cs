@@ -12,7 +12,7 @@ using System.Threading;
 [assembly: AssemblyTitle("Isola")]
 [assembly: AssemblyProduct("Isola")]
 [assembly: AssemblyDescription("Isola dinamica per Windows")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace Isola
@@ -99,15 +99,29 @@ namespace Isola
             audio.Uscita = delegate(float v, bool m) { Sul(delegate { if (demo == null) { scena.PrimoVolume(v, m); scena.Sporca = true; } }); };   // la barra riparte dal livello giusto, senza comparire
             try { audio.Avvia(); scena.PrimoVolume(audio.Volume, audio.Muto); } catch (Exception e) { Dati.Errore("audio", e); }
             musica.Nuovo = delegate(StatoMusica b) { Sul(delegate { if (demo != null) demo.Vero = b; else scena.NuovoBrano(b); }); };
-            notifiche.Nuova = delegate(Messaggio m) { Sul(delegate { if (!bloccato && demo == null) scena.Notifica(m); }); };
+            notifiche.Nuova = delegate(Messaggio m) { Sul(delegate { if (!bloccato && demo == null && (Notifiche.Prova || !Zitto())) scena.Notifica(m); }); };
             assistenti.Cambiati = delegate(List<Lavoro> l, List<Limite> q) { Sul(delegate { if (demo != null) { demo.Lavori = l; return; } foreach (var x in l) if (x.Stato == Umore.Lavora) scena.TogliAvviso("chat:" + x.Id); foreach (var x in scena.Lavori) if (x.Stato == Umore.Aspetta && !l.Any(z => z.Id == x.Id)) scena.TogliAvviso("chat:" + x.Id); scena.Lavori = l; scena.Limiti = q; scena.Sporca = true; }); };
             assistenti.Avviso = delegate(Lavoro l) { Sul(delegate { if (demo != null || !scena.ConClaude) return; Action fai = delegate { scena.Assistente(l, StaGuardando(l)); }; if (bloccato) dopo.Add(fai); else fai(); }); };
-            scena.Zitta = delegate { return scena.Fondo != Sotto.Intero && Notifiche.NonDisturbare(); };   // a schermo intero Windows lo accende da solo: li' l'avviso esce lo stesso
+            scena.Zitta = delegate { return scena.Fondo != Sotto.Intero && Zitto(); };   // a schermo intero Windows lo accende da solo: li' l'avviso esce lo stesso
             scena.Impegni = new Agenda { Collegata = true, Attende = true }; calendario.Nuova = delegate(Agenda g) { Sul(delegate { if (demo != null) demo.Impegni = g; else scena.Impegni = g; scena.Sporca = true; }); };
             Sistema.InUso = delegate(bool m, bool c) { Sul(delegate { scena.Mic = m; scena.Cam = c; scena.Sporca = true; }); };
             Scelte(); if (!Dati.Si("ciao", false)) saluta = Musica.Adesso + 1.2;
         }
         double saluta = double.MaxValue;
+        // Quando le notifiche devono tacere. Con un film o un sito a schermo intero Windows accende da solo "Non disturbare":
+        // quello non conta, conta solo se era gia' acceso prima. Con un gioco si tace sempre.
+        bool aMano; double videoAlle = -1000; string muta = "";
+        Pieno Schermi(int nd, out string nome)
+        {
+            nome = ""; if (nd < 2) aMano = nd == 1; if (nd < 2 && scena.Fondo != Sotto.Intero) return Pieno.Niente;
+            var p = Sistema.AIntero(vista, tocco, out nome); if (p == Pieno.Video) videoAlle = Musica.Adesso; return p;
+        }
+        bool Zitto()
+        {
+            int nd = Notifiche.NonDisturbare(); string nome; var p = Schermi(nd, out nome); string perche = "";
+            if (p == Pieno.Altro) perche = "a schermo intero c'e' " + nome; else if (nd == 2 && Musica.Adesso - videoAlle < 3 ? aMano : nd != 0) perche = "Non disturbare e' acceso (" + nd + ")";
+            if (perche != muta) { muta = perche; if (perche != "") Dati.Scrivi("Notifiche in silenzio: " + perche); } return perche != "";
+        }
         void Scelte()
         {
             bool mu = Dati.Si("musica", true), cl = Dati.Si("claude", true), no = Dati.Si("notifiche", true), si = Dati.Si("sistema", true), ca = Dati.Si("calendario", true); int an; scena.Anticipo = int.TryParse(Dati.Leggi("anticipo", "10"), out an) ? an : 10; scena.ConCalendario = ca; scena.ConVetro = Dati.Si("vetro", true); if (ca) calendario.Avvia(); else calendario.Ferma(); scena.ConMusica = mu; scena.ConClaude = cl; scena.ConSistema = si; scena.Sporca = true;
@@ -209,6 +223,7 @@ namespace Isola
         // Ogni quarto di secondo: che finestra c'e' sotto, mouse uscito, posto in primo piano.
         void Sonda(double t)
         {
+            string chi; Schermi(Notifiche.NonDisturbare(), out chi);
             var f = Sistema.Guarda(mon, zona, vista, tocco); if (f != scena.Fondo && !menu) { scena.Fondo = f; scena.Sporca = true; } if ((traccia || (misura == null || finto) && scena.Dentro) && scena.Ora != Forma.Linea && !Sopra() && N.GetAsyncKeyState(1) >= 0) { traccia = false; scena.Fuori(); }
             if (t >= cima && visibile) { cima = t + 2; N.SetWindowPos(vista, N.IN_CIMA, 0, 0, 0, 0, 0x13); N.SetWindowPos(tocco, N.IN_CIMA, 0, 0, 0, 0, 0x13); } if (snella == 0 && t > 8) { snella = t; GC.Collect(); N.SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, new IntPtr(-1), new IntPtr(-1)); }
             if (scena.Trascinano && t - trascinaDa > 1 && N.GetAsyncKeyState(1) >= 0) { scena.Trascinano = false; scena.Sporca = true; }

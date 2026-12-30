@@ -35,7 +35,7 @@ Per aggiornarla ripeti gli stessi passi. Per toglierla: `Togli Isola.cmd`.
 
 - **Clic:** si apre. **Rotella:** volume. **Tasto destro:** tutte le opzioni.
 - Sopra una finestra diventa una linea sottile: per farla crescere ferma il mouse in cima allo schermo, al centro.
-- A schermo intero sparisce, tranne che per gli avvisi importanti.
+- A schermo intero sparisce. Con un film o un sito le notifiche escono lo stesso; con un gioco solo gli avvisi importanti.
 
 La guida completa è in [LEGGIMI.txt](LEGGIMI.txt).
 

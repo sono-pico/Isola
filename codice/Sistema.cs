@@ -11,6 +11,7 @@ using System.Threading;
 namespace Isola
 {
     enum Sotto { Libero, Finestra, Intero }
+    enum Pieno { Niente, Video, Altro }   // che cosa c'e' a schermo intero: un film o un sito, oppure un gioco o altro da non disturbare
 
     [Guid("D0CEF145-B3F4-4340-A2E5-7A5080CA05CB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IMFSensorActivityMonitor { [PreserveSig] int Start(); [PreserveSig] int Stop(); }
@@ -53,19 +54,42 @@ namespace Isola
         static bool Ignorato(IntPtr h) { uint p; N.GetWindowThreadProcessId(h, out p); bool r; if (ignorati.TryGetValue(p, out r)) return r; try { using (var q = Process.GetProcessById((int)p)) r = nomiIgnorati.Contains(q.ProcessName); } catch { r = false; } if (ignorati.Count > 400) ignorati.Clear(); ignorati[p] = r; return r; }
 
         // Guarda la prima finestra vera che passa sotto la zona dell'isola.
-        public static Sotto Guarda(N.RECT mon, N.RECT zona, IntPtr mia1, IntPtr mia2)
+        public static Sotto Guarda(N.RECT mon, N.RECT zona, IntPtr mia1, IntPtr mia2) { IntPtr chi; return Guarda(mon, zona, mia1, mia2, out chi); }
+        static Sotto Guarda(N.RECT mon, N.RECT zona, IntPtr mia1, IntPtr mia2, out IntPtr chi)
         {
-            var esito = Sotto.Libero;
+            var esito = Sotto.Libero; IntPtr piena = IntPtr.Zero;
             N.EnumWindows(delegate(IntPtr h, IntPtr l)
             {
                 if (h == mia1 || h == mia2 || !N.IsWindowVisible(h) || N.IsIconic(h)) return true; N.RECT r; if (!N.GetWindowRect(h, out r)) return true; if (r.r <= zona.l || r.l >= zona.r || r.b <= zona.t || r.t >= zona.b) return true;
                 int st = N.GetWindowLong(h, -16), ex = N.GetWindowLong(h, -20); if ((ex & 0x20) != 0 || (ex & 0x80) != 0 && !(r.l <= mon.l && r.t <= mon.t && r.r >= mon.r && r.b >= mon.b && (ex & 0x80000) == 0)) { string k0 = N.Classe(h); if (k0 != "Progman" && k0 != "WorkerW") return true; }
                 if (N.Velata(h)) return true; string k = N.Classe(h); if (k == "Progman" || k == "WorkerW") return false; if (k == "Shell_TrayWnd" || k == "Shell_SecondaryTrayWnd" || k == "tooltips_class32" || k == "#32768" || Ignorato(h)) return true;
-                bool copre = r.l <= mon.l && r.t <= mon.t && r.r >= mon.r && r.b >= mon.b, barra = (st & 0x00C00000) == 0x00C00000, max = (st & 0x01000000) != 0; if (copre && !(max && barra) && !(barra && r.t < mon.t)) { esito = Sotto.Intero; return false; }
+                bool copre = r.l <= mon.l && r.t <= mon.t && r.r >= mon.r && r.b >= mon.b, barra = (st & 0x00C00000) == 0x00C00000, max = (st & 0x01000000) != 0; if (copre && !(max && barra) && !(barra && r.t < mon.t)) { esito = Sotto.Intero; piena = h; return false; }
                 // Un riquadro piccolo senza barra del titolo ("premi Esc per uscire" del browser) non basta: si guarda anche che cosa c'e' dietro.
                 esito = Sotto.Finestra; return !barra && (long)(r.r - r.l) * (r.b - r.t) * 4 < (long)(mon.r - mon.l) * (mon.b - mon.t);
             }, IntPtr.Zero);
-            return esito;
+            chi = piena; return esito;
+        }
+
+        // Browser e lettori video: a schermo intero fanno vedere un film o un sito, quindi le notifiche escono lo stesso.
+        // Tutto il resto (giochi, presentazioni, programmi sconosciuti) non si disturba.
+        static readonly HashSet<string> video = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "chrome", "msedge", "firefox", "brave", "opera", "opera_gx", "vivaldi", "chromium", "arc", "zen", "librewolf", "waterfox", "iexplore",
+            "vlc", "mpv", "mpvnet", "mpc-hc", "mpc-hc64", "mpc-be", "mpc-be64", "PotPlayer", "PotPlayerMini", "PotPlayerMini64", "KMPlayer", "KMPlayer64", "GOM", "smplayer", "wmplayer", "Microsoft.Media.Player", "Video.UI", "WWAHost", "Netflix", "PrimeVideo", "Disney+", "DisneyPlus", "Plex", "Plex HTPC", "Stremio", "stremio-shell-ng", "kodi", "Spotify" };
+        static string NomeDi(IntPtr h)
+        {
+            uint p; N.GetWindowThreadProcessId(h, out p); string n = Nome(p); if (!string.Equals(n, "ApplicationFrameHost", StringComparison.OrdinalIgnoreCase)) return n;
+            // Le app dello Store stanno dentro una cornice di Windows: conta il programma che c'e' dentro.
+            IntPtr f = N.FindWindowEx(h, IntPtr.Zero, "Windows.UI.Core.CoreWindow", null); if (f == IntPtr.Zero) return n; N.GetWindowThreadProcessId(f, out p); return Nome(p);
+        }
+        static string Nome(uint p) { try { using (var q = Process.GetProcessById((int)p)) return q.ProcessName; } catch { return ""; } }
+        // Guarda tutti i monitor: basta un gioco su uno per non disturbare.
+        public static Pieno AIntero(IntPtr mia1, IntPtr mia2, out string nome)
+        {
+            var r = Pieno.Niente; string chi = "";
+            N.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, delegate(IntPtr m, IntPtr dc, IntPtr q, IntPtr l)
+            {
+                var i = new N.MONITORINFO { cb = Marshal.SizeOf(typeof(N.MONITORINFO)) }; if (!N.GetMonitorInfo(m, ref i)) return true; int c = (i.mon.l + i.mon.r) / 2; var zona = new N.RECT { l = c - 90, r = c + 90, t = i.mon.t, b = i.mon.t + 35 };
+                IntPtr h; if (Guarda(i.mon, zona, mia1, mia2, out h) != Sotto.Intero) return true; string n = NomeDi(h); bool v = video.Contains(n); if (v && r == Pieno.Altro) return true; r = v ? Pieno.Video : Pieno.Altro; chi = n; return true;
+            }, IntPtr.Zero); nome = chi; return r;
         }
 
         // Porta davanti la finestra di uno di questi processi, dal piu' vicino al piu' lontano.

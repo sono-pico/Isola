@@ -17,7 +17,7 @@ namespace Isola
     sealed class Notifiche
     {
         public Action<Messaggio> Nuova; volatile bool acceso; readonly HashSet<uint> viste = new HashSet<uint>(); readonly Dictionary<string, Immagine> icone = new Dictionary<string, Immagine>(); UserNotificationListener ascolto;
-        static readonly bool prova = Environment.GetEnvironmentVariable("ISOLA_SCHERMO") != null;   // solo per i controlli su un altro monitor
+        public static readonly bool Prova = Environment.GetEnvironmentVariable("ISOLA_SCHERMO") != null;   // solo per i controlli su un altro monitor
         // Doppioni di avvisi che l'isola mostra gia' per conto suo.
         static readonly string[] salta = { "Windows.SystemToast.DefaultAudioEndpoint", "Windows.SystemToast.AutoPlay" };
 
@@ -51,7 +51,7 @@ namespace Isola
                 try
                 {
                     if ((DateTimeOffset.Now - n.CreationTime).TotalSeconds > 25) continue; string codice = "", nome = ""; try { codice = n.AppInfo.AppUserModelId; nome = n.AppInfo.DisplayInfo.DisplayName; } catch { } if (salta.Contains(codice) || Riquadri.SpentoDallUtente(codice)) continue;
-                    Riquadri.Aggiungi(codice); if (!prova && NonDisturbare()) continue; var b = n.Notification.Visual.GetBinding(KnownNotificationBindings.ToastGeneric); if (b == null) continue; var t = b.GetTextElements().Select(q => Aiuto.Pulisci(q.Text)).Where(q => q != "").ToList(); if (t.Count == 0) continue;
+                    Riquadri.Aggiungi(codice); var b = n.Notification.Visual.GetBinding(KnownNotificationBindings.ToastGeneric); if (b == null) continue; var t = b.GetTextElements().Select(q => Aiuto.Pulisci(q.Text)).Where(q => q != "").ToList(); if (t.Count == 0) continue;
                     var m = new Messaggio { Id = n.Id, App = nome, Codice = codice, Titolo = t[0], Testo = string.Join("  ", t.Skip(1).Take(2)) }; if (m.Testo == "") { m.Testo = m.Titolo; m.Titolo = nome; } m.Icona = Icona(n, codice); if (acceso && Nuova != null) Nuova(m);
                 }
                 catch (Exception e) { Dati.Errore("notifica", e); }
@@ -78,8 +78,8 @@ namespace Isola
             finally { if (h != IntPtr.Zero) N.DeleteObject(h); }
         }
         public void Togli(uint id) { ThreadPool.QueueUserWorkItem(delegate { try { ascolto.RemoveNotification(id); } catch { } }); }
-        // "Non disturbare" di Windows: se e' acceso l'isola resta zitta.
-        public static bool NonDisturbare() { try { ulong n = 0xd83063ea3bf1c75UL; uint c, l = 4096; var b = new byte[4096]; return N.NtQueryWnfStateData(ref n, IntPtr.Zero, IntPtr.Zero, out c, b, ref l) == 0 && l >= 4 && BitConverter.ToInt32(b, 0) != 0; } catch { return false; } }
+        // "Non disturbare" di Windows: 0 spento, 1 acceso a mano, 2 acceso da Windows (schermo intero, schermo duplicato).
+        public static int NonDisturbare() { try { ulong n = 0xd83063ea3bf1c75UL; uint c, l = 4096; var b = new byte[4096]; return N.NtQueryWnfStateData(ref n, IntPtr.Zero, IntPtr.Zero, out c, b, ref l) == 0 && l >= 4 ? BitConverter.ToInt32(b, 0) : 0; } catch { return 0; } }
     }
 
     // Spegne i riquadri di Windows in basso a destra mentre l'isola e' accesa. Prima di toccare qualcosa salva com'era;

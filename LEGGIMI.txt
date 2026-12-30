@@ -59,12 +59,15 @@ CHE COSA MOSTRA
   Codex non dice quando chiede un permesso: di lui vedi solo lavoro e fine.
 - Le notifiche delle app. Mentre l'isola è accesa, i riquadri di Windows in basso
   a destra sono spenti. I messaggi restano nel centro notifiche e l'isola non li
-  salva da nessuna parte. Se in Windows è acceso "Non disturbare", tace anche lei.
+  salva da nessuna parte. Se accendi tu "Non disturbare" in Windows, tace anche lei.
 - Volume, cuffie, chiavette, microfono in uso (puntino arancione), webcam in uso
   (puntino verde), timer.
 
-A schermo intero sparisce. Torna solo se Claude o Codex hanno finito, se Claude ti
-aspetta, se scade il timer o se sta per cominciare un impegno.
+A schermo intero sparisce, ma torna quando serve:
+- con un film o un sito (browser e lettori video) escono anche le notifiche delle app;
+- con un gioco, una presentazione o un altro programma torna solo se Claude o Codex
+  hanno finito, se Claude ti aspetta, se scade il timer o se sta per cominciare un
+  impegno.
 
 
 CHIUDERLA, RIAPRIRLA, TOGLIERLA

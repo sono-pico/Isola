@@ -22,7 +22,7 @@ namespace Isola
     // Avviso che allarga l'isola per qualche secondo. "Fisso" = resta finche' non lo si chiude.
     sealed class Avviso
     {
-        public string Chiave = ""; public float W, H; public double Dura = 5, Da, Fine; public bool Importante, Fisso; public Action<Tela, float, float> Disegna; public Action<float, float> Eroi; public Action Clic, Chiuso; public RawColor4 Luce; public double Quanta;
+        public string Chiave = ""; public float W, H; public double Dura = 5, Da, Fine; public bool Importante, SuVideo, Fisso; public Action<Tela, float, float> Disegna; public Action<float, float> Eroi; public Action Clic, Chiuso; public RawColor4 Luce; public double Quanta;
     }
 
     sealed class Tasto { public readonly Molla Su = new Molla(0, 0.22, 1), Giu = new Molla(0, 0.18, 0.75); }
@@ -119,7 +119,7 @@ namespace Isola
         // ======== avvisi ========
         public void Avvisa(Avviso a)
         {
-            double t = Musica.Adesso; Sporca = true; if (Fondo == Sotto.Intero && !a.Importante) return;
+            double t = Musica.Adesso; Sporca = true; if (Fondo == Sotto.Intero && !a.Importante && !a.SuVideo) return;
             if (avviso != null && avviso.Chiave == a.Chiave) { a.Da = avviso.Da; a.Fine = t + a.Dura; avviso = a; return; } coda.RemoveAll(q => q.Chiave == a.Chiave);
             coda.Add(a); if (coda.Count > 5) { int i = coda.FindIndex(q => !q.Importante); if (i < 0) i = coda.FindIndex(q => !q.Fisso); Scarta(coda[i < 0 ? 0 : i]); } if (avviso != null && !avviso.Fisso) avviso.Fine = Math.Min(avviso.Fine, Math.Max(t + 0.2, avviso.Da + 2.4));
         }
@@ -154,7 +154,7 @@ namespace Isola
         void Decidi()
         {
             double t = Musica.Adesso; Scadenze(t); Attive(t);
-            Forma f = aperta ? Forma.Aperta : avviso != null && (Fondo != Sotto.Intero || avviso.Importante) ? Forma.Avviso : Fondo == Sotto.Intero || Trascinano ? Forma.Nascosta : t < volFino ? Forma.Volume : Fondo == Sotto.Finestra && !ingrandita ? Forma.Linea : prima != Cosa.Niente ? Forma.Compatta : Forma.Riposo;
+            Forma f = aperta ? Forma.Aperta : avviso != null && (Fondo != Sotto.Intero || avviso.Importante || avviso.SuVideo) ? Forma.Avviso : Fondo == Sotto.Intero || Trascinano ? Forma.Nascosta : t < volFino ? Forma.Volume : Fondo == Sotto.Finestra && !ingrandita ? Forma.Linea : prima != Cosa.Niente ? Forma.Compatta : Forma.Riposo;
             float w = 126, h = RIGA, r = 15, sv = 8, y = 0, cx = CX, dx = 0, wf = 0, sx = 0; string k = ""; bool alto = false; double rit = 0.07; float om = 0.16f, fi = 0.085f, lu = 0; Action<Tela, float, float> d = null; Action<float, float> e = null; bool gocciaSu = false;
             switch (f)
             {

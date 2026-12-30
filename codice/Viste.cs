@@ -74,7 +74,7 @@ namespace Isola
             string k = "n:" + m.Codice + "|" + m.Titolo; const float xt = 74.667f, wt = 384 - xt - 22; int righe = T == null ? 1 : Math.Max(1, Math.Min(2, T.Righe(m.Testo, wt, 15.5f, Peso.Normale))); float h0 = righe > 1 ? 98.667f : 77.333f;
             Avvisa(new Avviso
             {
-                Chiave = k, W = 384, H = h0, Dura = Math.Min(9, 4.8 + m.Testo.Length * 0.03), Clic = delegate { Fai("notifica", m); },
+                Chiave = k, SuVideo = true, W = 384, H = h0, Dura = Math.Min(9, 4.8 + m.Testo.Length * 0.03), Clic = delegate { Fai("notifica", m); },
                 Disegna = delegate(Tela t, float w, float h)
                 {
                     IconaApp(t, m.Icona, m.App, 17.333f, (h - 42.667f) / 2, 42.667f); float y = 16.667f, wa = m.App == m.Titolo ? 0 : Math.Min(120, t.Larghezza(m.App, 14, Peso.Normale, false)) + 12;
