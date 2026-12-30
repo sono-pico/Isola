@@ -1,0 +1,88 @@
+﻿ISOLA
+L'isola dinamica dell'iPhone, per Windows.
+
+Sta in alto al centro dello schermo principale e parte da sola quando accendi il PC.
+
+
+COME SI USA
+
+- È una linguetta nera attaccata al bordo alto dello schermo, come la tacca dei
+  MacBook. Sopra una finestra diventa una linea sottile, così le schede del browser
+  restano cliccabili.
+- Se ci sono due cose in corso, accanto spunta una seconda linguetta.
+- Per farla crescere sopra una finestra, porta il mouse in cima allo schermo,
+  al centro, e fermalo un attimo.
+- Clic: si apre. Le icone in basso sono ora, musica, timer e Claude. A destra c'è il
+  calendario.
+- Clic su un avviso: apre l'app o la chat che lo ha mandato.
+- Aperta e negli avvisi grandi è di vetro: nera in alto, trasparente in basso, e piega
+  ai bordi quello che ha dietro. Mentre il vetro si vede, l'isola non compare negli
+  screenshot e nelle registrazioni dello schermo. Per averla tutta nera: tasto destro,
+  "Effetto vetro".
+- La grandezza si adatta da sola ai pollici e alla risoluzione dello schermo, anche quando
+  colleghi un altro monitor. Se la vuoi più grande o più piccola: tasto destro,
+  "Grandezza".
+- Rotella sopra l'isola: cambia il volume. Nella pagina del timer cambia i minuti,
+  sul calendario cambia giorno.
+- Tasto destro: accendi o spegni le singole parti, guarda la dimostrazione
+  ("Fammi vedere tutto") o chiudi l'isola.
+
+
+IL CALENDARIO
+
+- In alto c'è la striscia dei giorni, con oggi in blu. Sotto ci sono gli impegni del
+  giorno scelto. Le feste italiane ci sono già.
+- Per cambiare giorno: clic sul giorno, o rotella. "Oggi", sotto il mese, torna a oggi.
+- Per vedere i tuoi impegni premi "Collega il calendario" e segui i tre passi per
+  iPhone, Google o Outlook. Si fa una volta sola per ogni calendario. Per aggiungerne
+  altri o toglierli: tasto destro sull'isola, "Collega un calendario…".
+- Se gli impegni che vedi sull'iPhone sono di un account Google, scegli Google.
+- Per l'iPhone il link si può prendere anche dal telefono: app Calendario, "Calendari",
+  la "i" accanto al nome, accendi "Calendario pubblico" e premi "Condividi link".
+- Clic sugli impegni: si apre il sito del calendario. L'isola li legge soltanto, quindi
+  per aggiungerli o cambiarli usa il telefono o il sito. Si aggiorna ogni 15 minuti.
+- Dieci minuti prima di ogni impegno l'isola ti avvisa, anche a schermo intero. Clic
+  sull'avviso: si apre quel giorno. Per cambiare i minuti o spegnerlo: tasto destro,
+  "Avviso prima degli impegni".
+- Se in quel momento non sei al PC, l'avviso ricompare quando torni. Per le feste e gli
+  impegni di tutto il giorno non c'è. Un impegno aggiunto all'ultimo momento può
+  restare senza avviso.
+- Attenzione: chi ha il link può leggere il calendario. Non darlo a nessuno.
+- Per nasconderlo: tasto destro, "Calendario".
+
+
+CHE COSA MOSTRA
+
+- La musica di Spotify: copertina, onde che seguono il suono, comandi.
+  Con il tasto destro puoi aggiungere YouTube e gli altri programmi.
+- Claude Code e Codex: chi lavora, chi ha finito, chi ti aspetta.
+  Codex non dice quando chiede un permesso: di lui vedi solo lavoro e fine.
+- Le notifiche delle app. Mentre l'isola è accesa, i riquadri di Windows in basso
+  a destra sono spenti. I messaggi restano nel centro notifiche e l'isola non li
+  salva da nessuna parte. Se in Windows è acceso "Non disturbare", tace anche lei.
+- Volume, cuffie, chiavette, microfono in uso (puntino arancione), webcam in uso
+  (puntino verde), timer.
+
+A schermo intero sparisce. Torna solo se Claude o Codex hanno finito, se Claude ti
+aspetta, se scade il timer o se sta per cominciare un impegno.
+
+
+CHIUDERLA, RIAPRIRLA, TOGLIERLA
+
+- Chiudere: tasto destro sull'isola, "Chiudi l'isola". I riquadri di Windows tornano.
+- Riaprire: menu Start, "Isola".
+- Installare su un altro PC o aggiornare: doppio clic su "Installa Isola.cmd".
+- Togliere del tutto: doppio clic su "Togli Isola.cmd". Leva anche i link dei calendari.
+
+
+DOVE SONO LE COSE
+
+- Il programma installato: %LOCALAPPDATA%\Isola
+- Le tue scelte: scelte.txt nella stessa cartella. Il file diario.txt contiene solo
+  note tecniche, mai il testo dei messaggi.
+- I link dei calendari: calendari.txt nella stessa cartella, cifrati da Windows. Si
+  leggono solo su questo PC e con il tuo utente. Gli impegni non si salvano da nessuna
+  parte.
+- Gli avvisi di Claude passano da 9 voci aggiunte in fondo a .claude\settings.json.
+  "Togli Isola.cmd" le leva. Una copia del file di prima è nella cartella di Isola.
+- Il codice: cartella "codice". Per ricompilare: costruisci.ps1.
